@@ -64,6 +64,8 @@
     pkgs.luajit
     pkgs.mise
     pkgs.lldb
+    pkgs.neocmakelsp
+    pkgs.pandoc
 
   ];
 
@@ -106,9 +108,6 @@
     # # the Nix store. Activating the configuration will then make '~/.screenrc' a
     # # symlink to the Nix store copy.
     # ".screenrc".source = dotfiles/screenrc;
-    # ".config/nushell/env.nu".source = ./nushell/env.nu;
-    # ".config/nushell/config.nu".source = ./nushell/config.nu;
-    # ".config/nushell/mise.nu".source = ./nushell/mise.nu;
 
     # # You can also set the file content immediately.
     # ".gradle/gradle.properties".text = ''
