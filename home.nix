@@ -1,5 +1,10 @@
 { config, pkgs, ... }:
-
+let
+  unstable = import (builtins.fetchTarball "https://github.com/nixos/nixpkgs/tarball/nixos-unstable") {
+    system = pkgs.stdenv.hostPlatform.system;
+    config = pkgs.config;
+  };
+in
 {
   imports = [
     ./modules/jujutsu.nix
@@ -40,46 +45,47 @@
 
   # The home.packages option allows you to install Nix packages into your
   # environment.
-  home.packages = [
+  home.packages = with pkgs; [
     # # Adds the 'hello' command to your environment. It prints a friendly
     # # "Hello, world!" when run.
     # pkgs.hello
-    pkgs.ripgrep
-    pkgs.ast-grep
-    pkgs.fzf
-    pkgs.fd
-    pkgs.neovim
-    pkgs.typst
-    pkgs.uv
-    pkgs.watchexec
-    pkgs.sioyek
-    pkgs.tio
-    pkgs.ghidra
-    pkgs.cargo-binstall
-    pkgs.tree-sitter
-    pkgs.zellij
-    pkgs.ccache
-    pkgs.mold
-    pkgs.tokei
-    pkgs.luajit
-    pkgs.mise
-    pkgs.lldb
-    pkgs.neocmakelsp
-    pkgs.pandoc
+    ripgrep
+    ast-grep
+    fzf
+    fd
+    neovim
+    typst
+    uv
+    watchexec
+    sioyek
+    tio
+    ghidra
+    cargo-binstall
+    tree-sitter
+    zellij
+    ccache
+    mold
+    tokei
+    luajit
+    mise
+    lldb
+    neocmakelsp
+    pandoc
+    silicon
 
   ];
 
   services.emacs = {
     enable = true;
-    package = pkgs.emacs30-gtk3;
+    package = unstable.emacs31-gtk3;
     startWithUserSession = "graphical";
-    socketActivation.enable = true;
+    socketActivation.enable = false;
   };
 
   programs = {
     emacs = {
       enable = true;
-      package = pkgs.emacs30-gtk3;
+      package = unstable.emacs31-gtk3;
     };
     carapace = {
       enable = true;
