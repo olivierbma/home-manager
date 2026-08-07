@@ -6,7 +6,7 @@
     package = pkgs.jujutsu;
     settings = {
       user = {
-        email = "obmartinez@kinova.ca";
+        email = "obmartinez@protonmail.com";
         name = "Olivier Bachand-Martinez";
       };
       revsets.log = "fork_point(trunk() | bookmarks())::";
