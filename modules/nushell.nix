@@ -1,8 +1,8 @@
-{ pkgs, ... }:
+{ config, pkgs-unstable, ... }:
 {
   programs.nushell = {
     enable = true;
-    package = pkgs.nushell;
+    package = pkgs-unstable.nushell;
     settings = {
 
       show_banner = false;
@@ -12,7 +12,8 @@
       eclient = "emacsclient -c";
     };
     environmentVariables = {
-      EDITOR = "nvim";
+      EDITOR = "emacsclient -c";
+      SHELL = "${pkgs-unstable.nushell}/bin/nu";
     };
     extraEnv = ''
       $env.PATH = (
@@ -24,6 +25,13 @@
           ]
         | uniq
       )
+
+      # mise embeds the current PATH in its activation script.
+      let mise_path = $nu.default-config-dir | path join mise.nu
+      ^${config.programs.mise.package}/bin/mise activate nu | save --force $mise_path
+    '';
+    extraConfig = ''
+      use ($nu.default-config-dir | path join mise.nu)
     '';
   };
 }

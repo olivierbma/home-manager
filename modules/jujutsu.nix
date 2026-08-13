@@ -1,12 +1,12 @@
-{ pkgs, ... }:
+{ pkgs-unstable, ... }:
 {
 
   programs.jujutsu = {
     enable = true;
-    package = pkgs.jujutsu;
+    package = pkgs-unstable.jujutsu;
     settings = {
       user = {
-        email = "obmartinez@protonmail.com";
+        email = "olivierbma@protonmail.com";
         name = "Olivier Bachand-Martinez";
       };
       revsets.log = "fork_point(trunk() | bookmarks())::";
