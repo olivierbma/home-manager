@@ -1,25 +1,8 @@
-{ config, pkgs, pkgs-unstable, pkgs-kache, autolith, openconnect-sso, ... }:
+{ pkgs, pkgs-unstable, pkgs-kache, autolith, openconnect-sso, ... }:
 let
   system = pkgs.stdenv.hostPlatform.system;
-  # The packaged node-pty prebuild needs libstdc++ when loaded by Electron.
-  t3code = pkgs-unstable.symlinkJoin {
-    name = "t3code-${pkgs-unstable.t3code.version}-desktop-fixed";
-    paths = [ pkgs-unstable.t3code ];
-    nativeBuildInputs = [ pkgs-unstable.makeBinaryWrapper ];
-    postBuild = ''
-      rm "$out/bin/t3code-desktop"
-      makeWrapper ${pkgs-unstable.t3code}/bin/t3code-desktop "$out/bin/t3code-desktop" \
-        --unset ELECTRON_RUN_AS_NODE \
-        --prefix LD_LIBRARY_PATH : ${pkgs-unstable.lib.makeLibraryPath [ pkgs-unstable.stdenv.cc.cc.lib ]}
-    '';
-    meta = pkgs-unstable.t3code.meta;
-  };
 in
 {
-  imports = [
-    ./modules/jujutsu.nix
-    ./modules/nushell.nix
-  ];
   # Home Manager needs a bit of information about you and the paths it should
   # manage.
   home.username = "olivier";
@@ -112,25 +95,12 @@ in
     pkgs-unstable.dms-shell
     pkgs-unstable.quickshell
     pkgs-unstable.bottles
-    t3code
+    pkgs-unstable.noctalia
   ];
-
-  # Replace the AppImage's protocol handler with the Home Manager installation.
-  xdg.dataFile."applications/com.t3tools.T3Code.desktop".text = ''
-    [Desktop Entry]
-    Type=Application
-    Name=T3 Code (Alpha)
-    Exec=${t3code}/bin/t3code-desktop %U
-    Icon=t3code
-    Terminal=false
-    NoDisplay=true
-    MimeType=x-scheme-handler/t3code;
-    StartupWMClass=com.t3tools.T3Code
-  '';
 
   services.emacs = {
     enable = true;
-    package = pkgs-unstable.emacs31-gtk3;
+    package = pkgs-unstable.emacs31-pgtk;
     startWithUserSession = "graphical";
     socketActivation.enable = true;
   };
@@ -144,11 +114,12 @@ in
   programs = {
     emacs = {
       enable = true;
-      package = pkgs-unstable.emacs31-gtk3;
+      package = pkgs-unstable.emacs31-pgtk;
     };
     carapace = {
       enable = true;
       enableNushellIntegration = true;
+      package = pkgs-unstable.carapace;
     };
 
     # # Enable when I will be in home-manager

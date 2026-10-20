@@ -19,7 +19,7 @@
       $env.PATH = (
         $env.PATH 
         | split row (char esep) 
-        | append [
+        | prepend [
             $"($env.HOME)/.nix-profile/bin"
             "/nix/var/nix/profiles/default/bin"
           ]

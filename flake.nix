@@ -2,6 +2,18 @@
   description = "Olivier's Home Manager configuration";
 
   inputs = {
+    flake-parts = {
+      url = "github:hercules-ci/flake-parts";
+      inputs.nixpkgs-lib.follows = "nixpkgs";
+    };
+    import-tree.url = "github:denful/import-tree";
+
+    t3code = {
+      url = "path:./flakes/t3code";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+      inputs.flake-parts.follows = "flake-parts";
+    };
+
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
 
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -25,24 +37,6 @@
     openconnect-sso.url = "github:active-group/openconnect-sso";
   };
 
-  outputs = { nixpkgs, nixpkgs-unstable, nixpkgs-kache, home-manager, autolith, openconnect-sso, ... }:
-    let
-      system = "x86_64-linux";
-      mkPkgs = source: import source {
-        inherit system;
-        config.allowUnfree = true;
-      };
-      pkgs = mkPkgs nixpkgs;
-      pkgs-unstable = mkPkgs nixpkgs-unstable;
-      pkgs-kache = mkPkgs nixpkgs-kache;
-    in
-    {
-      homeConfigurations.olivier = home-manager.lib.homeManagerConfiguration {
-        inherit pkgs;
-        extraSpecialArgs = {
-          inherit autolith openconnect-sso pkgs-unstable pkgs-kache;
-        };
-        modules = [ ./home.nix ];
-      };
-    };
+  outputs =
+    inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; } (inputs.import-tree ./flake-modules);
 }
