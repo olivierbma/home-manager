@@ -27,11 +27,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    autolith = {
-      # 0.49.0 pins a Clinedi revision that lacks an exported symbol Autolith
-      # imports. Keep the last known-good revision until upstream fixes the pin.
-      url = "github:luciusmagn/autolith/e71e012023cc85a79e93460c1ed73b4dcf4d76ea";
-    };
+    autolith.url = "github:lambda-symbolics/autolith";
 
     # Maintained fork with working current flake/poetry2nix packaging.
     openconnect-sso.url = "github:active-group/openconnect-sso";

@@ -11,7 +11,13 @@
       inherit (inputs) autolith openconnect-sso t3code;
       pkgs-unstable = import inputs.nixpkgs-unstable {
         system = "x86_64-linux";
-        config.allowUnfree = true;
+        config = {
+          allowUnfree = true;
+          # Zotero's runtime in nixpkgs-unstable uses prebuilt Firefox ESR 140 (EOL 2026-10-13).
+          permittedInsecurePackages = [
+            "firefox-esr-140-bin-unwrapped-140.17.0esr"
+          ];
+        };
       };
       pkgs-kache = import inputs.nixpkgs-kache {
         system = "x86_64-linux";

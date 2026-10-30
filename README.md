@@ -10,6 +10,7 @@ Home Manager still evaluates its own modules in the usual way.
 - `flake-modules/`: recursively imported **flake-parts** modules. Home Manager
   configurations, package outputs, and formatter configuration belong here.
 - `home.nix`: the shared home configuration and general package list.
+- `packages/`: local package definitions, including the pinned Codex binaries.
 - `modules/home/`: recursively imported **Home Manager** modules, such as
   Nushell, Jujutsu, and T3 Code. Every file here is enabled for this home.
 - `flakes/`: independent package flakes. Each can have its own dependencies,
@@ -32,6 +33,35 @@ home-manager switch --flake .#olivier
 ```
 
 Format the flake and package modules with `nix fmt -- <files...>`.
+
+
+## Codex CLI
+
+Home Manager installs official pre-built Codex releases through
+`packages/codex/default.nix`, independently of the nixpkgs Codex version.
+`packages/codex/release.json` pins the release tag and SHA256 hashes. Normal builds
+only download, unpack, and adapt the binaries for Nix; they do not compile Rust.
+The full upstream package layout preserves the execution helpers, sandbox,
+ripgrep, and voice runtime. Shell completions are installed too.
+
+```sh
+# Build and inspect the pinned package without activating Home Manager.
+nix build .#codex --out-link result-codex
+./result-codex/bin/codex --version
+
+# Pin the latest stable release, then apply it.
+python3 packages/codex/update.py
+nix build .#codex --out-link result-codex
+home-manager switch --flake .#olivier
+```
+
+Use `python3 packages/codex/update.py --tag rust-v0.170.0` to select a specific
+stable release, including a rollback. The script reads the official GitHub asset
+hashes for both Linux architectures and Nix verifies the downloads. Review the
+manifest diff before applying. `nix flake update` updates other dependencies;
+it does not change the Codex release pin.
+
+Official binaries are published in the [Codex releases](https://github.com/openai/codex/releases).
 
 ## T3 Code
 
@@ -82,7 +112,7 @@ before applying. Upgrade this package through Nix; the Debian desktop updater
 is disabled because it cannot replace an immutable Nix installation.
 
 Use `nix flake update <input-name>` for other dependencies. Preserve the explicit
-Autolith and kache pins until intentionally upgrading them. Adding another package
+kache pin until intentionally upgrading it. Adding another package
 flake follows the T3 Code pattern: put it under `flakes/`, declare a local input
 with appropriate `follows`, and consume its package from a Home Manager module.
 

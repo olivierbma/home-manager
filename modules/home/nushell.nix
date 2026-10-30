@@ -6,14 +6,18 @@
     settings = {
 
       show_banner = false;
-      completions.algorithm = "fuzzy";
+      completions.algorithm = "prefix";
     };
     shellAliases = {
       eclient = "emacsclient -c";
+      zen = "flatpak run app.zen_browser.zen";
+      fopen = "xdg-open";
     };
     environmentVariables = {
       EDITOR = "emacsclient -c";
       SHELL = "${pkgs-unstable.nushell}/bin/nu";
+      CARAPACE_BRIDGES = "bash";
+      CARAPACE_MATCH = "1";
     };
     extraEnv = ''
       $env.PATH = (

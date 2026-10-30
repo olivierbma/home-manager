@@ -1,14 +1,14 @@
 {
-  "version": "0.1.1-nightly.20261020.3411",
-  "tag": "v0.1.1-nightly.20261020.3411",
+  "version": "0.1.14-nightly.20261203.5664",
+  "tag": "v0.1.14-nightly.20261203.5664",
   "assets": {
     "x86_64-linux": {
-      "name": "T3-Code-0.1.1-nightly.20261020.3411-amd64.deb",
-      "hash": "sha256-bTjO0CvG4R14XsvfkDd0sh16VQV52OdxaeAOAduxA4E="
+      "name": "T3-Code-0.1.14-nightly.20261203.5664-amd64.deb",
+      "hash": "sha256-0dWfiS1vmudmTpV0pdiWMt2O5AoHCsnr937isAMf6dE="
     },
     "aarch64-linux": {
-      "name": "T3-Code-0.1.1-nightly.20261020.3411-arm64.deb",
-      "hash": "sha256-fhLvAubL/fV9Ct468UKT4/oRko9tjO02R1IqG7qS8PM="
+      "name": "T3-Code-0.1.14-nightly.20261203.5664-arm64.deb",
+      "hash": "sha256-TUgCwe47rzZKo3ETB36YVsSgIdh2nW0f9nuX/jBFhZU="
     }
   }
 }

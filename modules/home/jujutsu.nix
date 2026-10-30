@@ -1,9 +1,33 @@
-{ pkgs-unstable, ... }:
+{ pkgs, pkgs-unstable, ... }:
+let
+  # Omit jj's static clap-generated Nushell autoload (`share/nushell/vendor/autoload/jj.nu`)
+  # so Nushell delegates `jj` to Carapace's dynamic completer (bookmarks, revsets, aliases).
+  jujutsuWithoutNuAutoload =
+    pkgs.runCommand "${pkgs-unstable.jujutsu.name}-without-nu-autoload"
+      {
+        inherit (pkgs-unstable.jujutsu) meta pname version;
+      }
+      ''
+        mkdir -p $out/share
+        for entry in ${pkgs-unstable.jujutsu}/*; do
+          name=$(basename "$entry")
+          if [ "$name" != "share" ]; then
+            ln -s "$entry" "$out/$name"
+          fi
+        done
+        for entry in ${pkgs-unstable.jujutsu}/share/*; do
+          name=$(basename "$entry")
+          if [ "$name" != "nushell" ]; then
+            ln -s "$entry" "$out/share/$name"
+          fi
+        done
+      '';
+in
 {
 
   programs.jujutsu = {
     enable = true;
-    package = pkgs-unstable.jujutsu;
+    package = jujutsuWithoutNuAutoload;
     settings = {
       user = {
         email = "olivierbma@protonmail.com";

@@ -1,6 +1,16 @@
-{ pkgs, pkgs-unstable, pkgs-kache, autolith, openconnect-sso, ... }:
+{ config, pkgs, pkgs-unstable, pkgs-kache, autolith, openconnect-sso, ... }:
 let
   system = pkgs.stdenv.hostPlatform.system;
+  unitMask = config.lib.file.mkOutOfStoreSymlink "/dev/null";
+  quickshell = pkgs-unstable.quickshell.override {
+    # Use Fedora's Polkit helper for the Dux Shell authentication dialog.
+    polkit = pkgs-unstable.polkit.overrideAttrs (old: {
+      postPatch = old.postPatch + ''
+        substituteInPlace src/polkitagent/polkitagentsession.c \
+          --replace-fail /run/wrappers/bin/ /usr/lib/polkit-1/
+      '';
+    });
+  };
 in
 {
   # Home Manager needs a bit of information about you and the paths it should
@@ -18,6 +28,30 @@ in
   home.stateVersion = "26.05"; # Please read the comment before changing.
 
   targets.genericLinux.enable = true;
+
+  # Fedora 45 supplies oo7 and its PAM module. The older RPM can still
+  # advertise Secret Service and start through its enabled user units.
+  xdg.dataFile."dbus-1/services/org.freedesktop.secrets.service".text = ''
+    [D-BUS Service]
+    Name=org.freedesktop.secrets
+    Exec=/bin/false
+    SystemdService=oo7-daemon.service
+  '';
+  xdg.configFile."systemd/user/gnome-keyring-daemon.service".source = unitMask;
+  xdg.configFile."systemd/user/gnome-keyring-daemon.socket".source = unitMask;
+  # The user manager can outlive logout. Release the bus name before oo7 starts.
+  xdg.configFile."systemd/user/oo7-daemon.service.d/legacy-keyring.conf".text = ''
+    [Unit]
+    Conflicts=gnome-keyring-daemon.service gnome-keyring-daemon.socket
+    After=gnome-keyring-daemon.service gnome-keyring-daemon.socket
+  '';
+  xdg.configFile."xdg-desktop-portal/niri-portals.conf".text = ''
+    [preferred]
+    default=gnome;gtk;
+    org.freedesktop.impl.portal.Access=gtk;
+    org.freedesktop.impl.portal.Notification=gtk;
+    org.freedesktop.impl.portal.Secret=oo7-portal;
+  '';
 
   home.pointerCursor = {
     enable = true;
@@ -75,7 +109,6 @@ in
     orca-slicer
     nixd
     calibre
-    zotero
     blender
     discord
     sioyek
@@ -84,18 +117,19 @@ in
     niri
     jetbrains.idea
     obs-studio
-    winetricks
+    duckdb
+    wireshark
     ] ++ [
-    pkgs-unstable.codex
     pkgs-unstable.devenv
     pkgs-unstable.vivaldi
     pkgs-unstable.shikane
     pkgs-unstable.vscode
     pkgs-kache.kache
-    pkgs-unstable.dms-shell
-    pkgs-unstable.quickshell
+    pkgs-unstable.dux-shell
+    quickshell
     pkgs-unstable.bottles
     pkgs-unstable.noctalia
+    pkgs-unstable.zotero
   ];
 
   services.emacs = {

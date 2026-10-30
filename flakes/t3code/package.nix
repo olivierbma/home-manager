@@ -136,8 +136,10 @@ stdenv.mkDerivation {
       "$out/share/applications/com.t3tools.T3Code.desktop"
     substituteInPlace "$out/share/applications/com.t3tools.T3Code.desktop" \
       --replace-fail 'Exec="/opt/T3 Code (Nightly)/t3code"' "Exec=$out/bin/t3code-desktop" \
-      --replace-fail 'Icon=t3code' "Icon=$out/share/icons/hicolor/256x256/apps/t3code.png" \
-      --replace-fail 'StartupWMClass=t3code' 'StartupWMClass=com.t3tools.T3Code'
+      --replace-fail 'Icon=t3code' "Icon=$out/share/icons/hicolor/256x256/apps/t3code.png"
+    # Newer releases already use this class; normalize either upstream value.
+    sed -i 's/^StartupWMClass=.*/StartupWMClass=com.t3tools.T3Code/' \
+      "$out/share/applications/com.t3tools.T3Code.desktop"
     runHook postInstall
   '';
 
